@@ -34,9 +34,12 @@ jobs:
         working-directory: sft-mobile
     steps:
       - uses: actions/checkout@v4
+      # Pinned to the version the app is built and released with. Newer stable releases
+      # (3.50+) deprecate package:flutter/material.dart, which fails analyze until the app moves.
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.47.5
           cache: true
       # .env.production is a bundled asset but never committed; an empty one lets the build resolve it.
       - run: touch .env.production

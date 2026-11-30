@@ -8,7 +8,7 @@ with free, keyless data sources; only push alerts and VATSIM sign-in need accoun
 |---|---|---|
 | MongoDB | Docker | |
 | `sft-api` | Java 17+ | IVAO API client (for IVAO data), VATSIM Connect client (for sign-in) |
-| `sft-mobile` | Flutter (stable), Android Studio or the Android SDK, an emulator | Your own Firebase project |
+| `sft-mobile` | Flutter 3.47.5 (newer releases fail `flutter analyze`), Android Studio or the Android SDK, an emulator | Your own Firebase project |
 | `sft-messaging` | Node 24, a Firebase project of your own | |
 | `sft-web` | Docker | |
 
