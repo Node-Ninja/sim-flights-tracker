@@ -1,0 +1,87 @@
+# Checks each project when its folder changes. Nothing here deploys.
+name: CI
+
+on:
+  push:
+    branches: [master, develop]
+  pull_request:
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      mobile: ${{ steps.filter.outputs.mobile }}
+      api: ${{ steps.filter.outputs.api }}
+      messaging: ${{ steps.filter.outputs.messaging }}
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            mobile: ['sft-mobile/**']
+            api: ['sft-api/**']
+            messaging: ['sft-messaging/**']
+            web: ['sft-web/**']
+
+  mobile:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sft-mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      # .env.production is a bundled asset but never committed; an empty one lets the build resolve it.
+      - run: touch .env.production
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sft-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      # contextLoads starts the whole app and needs the production environment, so it's skipped here.
+      - run: ./mvnw -B package -Dtest='!SimFlightsTrackerSimFlightsTrackerTests' -Dsurefire.failIfNoSpecifiedTests=false
+
+  messaging:
+    needs: changes
+    if: needs.changes.outputs.messaging == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sft-messaging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: sft-messaging/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f sft-web/Dockerfile -t sft-web:ci .

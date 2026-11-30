@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resources the app looks up by name at runtime (from Dart), which the
+     release build's resource shrinker can't see and would otherwise strip.
+     ic_stat_sft: the small icon for event reminders (flutter_local_notifications). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_sft" />

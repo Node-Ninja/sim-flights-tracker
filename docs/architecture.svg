@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 1060" width="1640" height="1060" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#ececec" stroke-width="1"/>
+    </pattern>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#111"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#111;stroke-width:1.5}
+      .pod{fill:#f7f9fc;stroke:#111;stroke-width:1.2;stroke-dasharray:6 4}
+      .ln{fill:none;stroke:#111;stroke-width:1.4;marker-end:url(#a)}
+      .t{fill:#111}
+      .h{fill:#111;font-size:16}
+      .s{fill:#555;font-size:12}
+      .l{fill:#111;font-size:12.5}
+    </style>
+  </defs>
+  <rect width="1640" height="1060" fill="#fff"/>
+  <rect width="1640" height="1060" fill="url(#grid)"/>
+
+  <text x="40" y="60" font-size="26" font-weight="bold" class="t">Sim Flights Tracker</text>
+  <text x="40" y="86" class="s" font-size="14">How the app, API, push notifications and data sources connect</text>
+
+  <!-- Flutter app -->
+  <text x="130" y="238" text-anchor="middle" class="h">Flutter App</text>
+  <text x="130" y="256" text-anchor="middle" class="s">Android and iOS</text>
+  <rect x="70" y="270" width="120" height="230" rx="18" fill="#4a4a4a"/>
+  <rect x="82" y="300" width="96" height="164" rx="2" fill="#fff"/>
+  <rect x="112" y="282" width="36" height="6" rx="3" fill="#fff"/>
+  <circle cx="130" cy="482" r="9" fill="#fff"/>
+
+  <!-- Cloudflare -->
+  <text x="405" y="238" text-anchor="middle" class="h">Cloudflare</text>
+  <rect x="290" y="250" width="230" height="290" rx="28" class="box"/>
+  <rect x="325" y="280" width="50" height="230" class="box"/>
+  <text transform="translate(355 395) rotate(-90)" text-anchor="middle" class="t">WAF rules</text>
+  <rect x="435" y="280" width="50" height="230" class="box"/>
+  <text transform="translate(465 395) rotate(-90)" text-anchor="middle" class="t">Tunnel</text>
+  <text x="290" y="574" class="s">Hostnames on simflightstracker.com:</text>
+  <text x="290" y="592" class="s">www → SFT API</text>
+  <text x="290" y="610" class="s">notifications → SFT Messaging</text>
+
+  <!-- Kubernetes -->
+  <text x="960" y="155" text-anchor="middle" class="h">Kubernetes Cluster</text>
+  <rect x="610" y="170" width="700" height="520" rx="36" class="box"/>
+  <rect x="640" y="280" width="50" height="230" class="box"/>
+  <text transform="translate(670 395) rotate(-90)" text-anchor="middle" class="t">cloudflared</text>
+  <rect x="730" y="280" width="50" height="230" class="box"/>
+  <text transform="translate(760 395) rotate(-90)" text-anchor="middle" class="t">Gateway</text>
+
+  <rect x="840" y="210" width="440" height="190" rx="16" class="pod"/>
+  <text x="1265" y="390" text-anchor="end" class="s">sim-flights-tracker pod</text>
+  <rect x="870" y="298" width="180" height="64" rx="8" class="box"/>
+  <text x="960" y="326" text-anchor="middle" class="t" font-weight="bold">SFT API</text>
+  <text x="960" y="345" text-anchor="middle" class="s">Spring Boot · :8080</text>
+  <rect x="1080" y="298" width="170" height="64" rx="8" class="box"/>
+  <text x="1165" y="326" text-anchor="middle" class="t">Mongo SSH tunnel</text>
+  <text x="1165" y="345" text-anchor="middle" class="s">sidecar</text>
+
+  <rect x="840" y="490" width="440" height="170" rx="16" class="pod"/>
+  <text x="1265" y="648" text-anchor="end" class="s">sim-flights-tracker-messaging pod</text>
+  <rect x="870" y="530" width="180" height="64" rx="8" class="box"/>
+  <text x="960" y="558" text-anchor="middle" class="t" font-weight="bold">SFT Messaging</text>
+  <text x="960" y="577" text-anchor="middle" class="s">Node.js · :3000</text>
+  <rect x="1080" y="530" width="170" height="64" rx="8" class="box"/>
+  <text x="1165" y="558" text-anchor="middle" class="t">Mongo SSH tunnel</text>
+  <text x="1165" y="577" text-anchor="middle" class="s">sidecar</text>
+
+  <!-- VPS: MongoDB and the backup API -->
+  <text x="1495" y="285" text-anchor="middle" class="h">VPS</text>
+  <rect x="1380" y="300" width="230" height="520" rx="28" class="box"/>
+  <path d="M1420 355v120a60 15 0 0 0 120 0v-120" class="box"/>
+  <ellipse cx="1480" cy="355" rx="60" ry="15" class="box"/>
+  <text x="1480" y="420" text-anchor="middle" class="t" font-weight="bold">SFT DB</text>
+  <text x="1480" y="439" text-anchor="middle" class="s">MongoDB</text>
+  <rect x="1394" y="600" width="34" height="190" class="box"/>
+  <text transform="translate(1416 695) rotate(-90)" text-anchor="middle" class="t">UFW</text>
+  <rect x="1440" y="600" width="34" height="190" class="box"/>
+  <text transform="translate(1462 695) rotate(-90)" text-anchor="middle" class="t">Nginx</text>
+  <rect x="1486" y="665" width="110" height="70" rx="8" class="box"/>
+  <text x="1541" y="694" text-anchor="middle" class="t" font-weight="bold">SFT API</text>
+  <text x="1541" y="714" text-anchor="middle" class="s">backup</text>
+  <path d="M1428 700H1440" class="ln"/>
+  <path d="M1474 700H1486" class="ln"/>
+  <path d="M1525 665V492" class="ln"/>
+
+  <!-- Networks -->
+  <rect x="1360" y="40" width="110" height="60" rx="8" class="box"/>
+  <text x="1415" y="75" text-anchor="middle" class="t">VATSIM</text>
+  <rect x="1490" y="40" width="110" height="60" rx="8" class="box"/>
+  <text x="1545" y="75" text-anchor="middle" class="t">IVAO</text>
+
+  <!-- Google -->
+  <text x="400" y="785" class="h">Google</text>
+  <rect x="380" y="800" width="330" height="210" rx="28" class="box"/>
+  <rect x="405" y="830" width="280" height="155" rx="6" fill="#fff" stroke="#d6d6d6" stroke-width="1.5"/>
+  <path d="M435 905l9-52 9 17 7-14 17 49-21 12z" fill="#ffa000"/>
+  <path d="M435 905l9-52 9 17-2 6 22 29-17 10z" fill="#f57c00" opacity=".55"/>
+  <path d="M435 905l25-32 17 32-21 12z" fill="#ffca28"/>
+  <text x="490" y="880" class="t" font-size="20" fill="#666">Firebase</text>
+  <text x="490" y="910" class="l">App Check</text>
+  <text x="490" y="932" class="l">Remote Config</text>
+  <text x="490" y="954" class="l">Cloud Messaging (push)</text>
+
+  <!-- REST data: app to API -->
+  <text x="240" y="320" text-anchor="middle" class="l">REST data</text>
+  <path d="M190 330H325" class="ln"/>
+  <path d="M375 330H435" class="ln"/>
+  <path d="M485 330H640" class="ln"/>
+  <path d="M690 330H730" class="ln"/>
+  <path d="M780 330H870" class="ln"/>
+
+  <!-- Alert subscriptions: app to messaging -->
+  <text x="240" y="424" text-anchor="middle" class="l">Alert</text>
+  <path d="M190 450H325" class="ln"/>
+  <text x="240" y="440" text-anchor="middle" class="l">subscriptions</text>
+  <path d="M375 450H435" class="ln"/>
+  <path d="M485 450H640" class="ln"/>
+  <path d="M690 450H730" class="ln"/>
+  <path d="M780 450H794a6 6 0 0 1 12 0H815V562H870" class="ln"/>
+
+  <!-- Failover: Cloudflare straight to the VPS -->
+  <path d="M350 510V525H575V700H794a6 6 0 0 1 12 0H894a6 6 0 0 1 12 0H1394" class="ln"/>
+  <text x="1000" y="720" class="l">Failover: HTTPS, Cloudflare IPs only</text>
+
+  <!-- Inside the pods -->
+  <path d="M1050 330H1080" class="ln"/>
+  <path d="M1050 562H1080" class="ln"/>
+  <path d="M960 530V362" class="ln"/>
+  <text x="970" y="440" class="l">Live data</text>
+  <text x="970" y="456" class="s">in cluster</text>
+
+  <!-- Tunnels to MongoDB -->
+  <path d="M1250 330H1330V385H1420" class="ln"/>
+  <text x="1336" y="352" class="l">SSH</text>
+  <text x="1346" y="512" class="l">SSH</text>
+  <path d="M1250 562H1340V445H1420" class="ln"/>
+
+  <!-- Live feeds -->
+  <path d="M1000 298V180H1415V100" class="ln"/>
+  <path d="M1030 298V190H1545V100" class="ln"/>
+  <text x="1480" y="150" text-anchor="middle" class="l">Live data feeds</text>
+
+  <!-- Firebase from the services -->
+  <path d="M870 350H800V740H560V830" class="ln"/>
+  <text x="580" y="732" class="l">App Check validation</text>
+  <path d="M900 594V760H640V830" class="ln"/>
+  <text x="655" y="780" class="l">App Check validation, push (FCM)</text>
+
+  <!-- App and Firebase -->
+  <path d="M150 500V880H405" class="ln"/>
+  <text x="165" y="872" class="l">App Check, Remote Config</text>
+  <path d="M405 940H100V500" class="ln"/>
+  <text x="115" y="932" class="l">Tokens, config, push</text>
+</svg>

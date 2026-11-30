@@ -1,4 +1,0 @@
-enum NavbarType {
-  slide,
-  reveal
-}

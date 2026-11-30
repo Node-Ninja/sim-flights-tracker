@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "resolveJsonModule": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,                     // Node handles execution, TSC only checks types
+    "allowImportingTsExtensions": true, // Critical for Node 24 native imports
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true          // Ensures you don't use non-strippable code (like enums)
+  },
+  "include": ["src/**/*"]
+}

@@ -1,4 +1,0 @@
-enum DateType {
-  local,
-  zulu
-}

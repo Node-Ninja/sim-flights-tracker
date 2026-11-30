@@ -1,0 +1,36 @@
+# Self-hosted map tiles for Sim Flights Tracker.
+# OpenMapTiles-schema vector tiles (OpenFreeMap's weekly planet build), served
+# from an MBTiles file by mbtileserver, with Caddy in front for HTTPS and
+# caching headers. Both containers are capped so they can't starve anything
+# else on the host (e.g. the SFT database).
+services:
+  tiles:
+    build:
+      context: .
+      dockerfile: Dockerfile.mbtileserver
+    image: sft-mbtileserver:0.11.0
+    command: ["--dir", "/data", "--port", "8000", "--disable-preview", "--disable-svc-list"]
+    volumes:
+      - ${TILES_DIR:-/mnt/tiles}:/data:ro
+    restart: unless-stopped
+    cpus: 1.0
+    mem_limit: 512m
+    expose: ["8000"]
+
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment:
+      TILES_DOMAIN: ${TILES_DOMAIN:?set TILES_DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    cpus: 0.5
+    mem_limit: 256m
+    depends_on: [tiles]
+
+volumes:
+  caddy_data:
+  caddy_config:

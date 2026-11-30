@@ -1,91 +1,67 @@
 # Sim Flights Tracker
 
-Sim Flights Tracker is a Flutter app for tracking simulated flights and controllers on VATSIM / IVAO networks. Official site: https://www.simflightstracker.com
+Live VATSIM and IVAO traffic on a map: a Flutter app for Android and iOS, a Spring Boot API,
+a Node.js push notification service, and the www.simflightstracker.com landing site.
 
-![Architecture Diagram](Screenshot%20From%202026-02-22%2011-13-08.png)
+![Sim Flights Tracker architecture](docs/architecture.png)
 
-## Quick links
-- Project entry: lib/main.dart
-- App shell: lib/sim_flights_tracker.dart
-- Routing: lib/core/config/router_config.dart
-- Providers: lib/core/state/provider/providers.dart (includes appConfigProvider, liveDataProvider)
-- Dependency injection: lib/core/dependency_injection/injection_container.dart
-- Routes constants: lib/core/constants/app_routes.dart
-- Example test: test/app_config_provider_test.dart
-- Example env: .env.example
+The diagram's source is `docs/architecture.svg`; edit it and re-export the PNG at 2x.
 
-## Prerequisites
-- Flutter installed and configured (stable channel recommended). See https://flutter.dev
-- Android SDK (for Android) or Xcode (for iOS) for device/emulator builds
-- Optional: Visual Studio Code or Android Studio
+This is one repository holding every project side by side. The folders were separate repos
+until 2026-11-30 and were brought in without their history; the old repos keep it.
 
-## Setup
+| Folder | What it is | Came from |
+|------|------------|-----------|
+| `sft-mobile` | Flutter app (Android and iOS), version 6.2.0+190 | `sim-flights-tracker-app-v6-plus`, main at f8f1456 |
+| `sft-api` | Spring Boot API (Java 17), image `$IMAGE_NAME/sim-flights-tracker`, port 8080 | `sim-flights-tracker-be`, develop at f141d7b (v26.11.7) |
+| `sft-messaging` | Push notifications for ATC alerts (Node 24, Express, Firebase), image `$IMAGE_NAME/sft-messaging`, port 3000 | `sft-messaging`, main at 637d023 |
+| `sft-web` | Landing site, privacy and terms (static HTML on nginx), image `$IMAGE_NAME/sft-web` | The API's `src/main/resources/static` |
+| `sft-map-tiles` | Self-hosted vector map tiles (mbtileserver behind Caddy) | The app's `infra/map-tiles` |
+| `sft-deploy` | Copies of the Kubernetes manifests: the API, messaging, the ingress and the HTTPRoute | The shared k8s repo |
 
-1. Clone the repository
-```bash
-git clone <repository-url>
-cd sim-flights-tracker
-```
+To run it all on your own computer, see [Running locally](docs/running-locally.md).
 
-2. Install Flutter packages
-```bash
-flutter pub get
-```
+Checks for everything: `make check-all` (Flutter analyze and tests, the API build and unit
+tests, the messaging typecheck, and the sft-web image).
 
-3. Create and populate the environment file
-```bash
-cp .env.example .env
-# Edit .env and provide required values (Google Maps API key, ad unit IDs, backend host, etc.)
-```
-Ensure .env exists and matches keys in .env.example. Missing or invalid values may cause runtime errors.
+## CI
 
-4. Platform-specific setup
-- Android: ensure AndroidManifest.xml contains required entries for maps/ads and Gradle config is correct.
-- iOS: ensure Info.plist contains required keys and signing is configured.
+`.github/workflows/ci.yml` runs each project's checks when its folder changes.
+`.github/workflows/images.yml` builds and pushes one image, run by hand from the Actions
+tab with the tag; it needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets
+and an `IMAGE_NAME` repository variable (the Docker Hub namespace).
+The old Azure Pipelines (which deployed to the Hetzner VPS) stay in the old repos.
 
-5. Dependency injection
-- The DI container is configured in lib/core/dependency_injection/injection_container.dart and initialized at startup. No extra manual step beyond .env is usually required.
+## Deploying
 
-## Run the app
-```bash
-flutter run
-```
-Entrypoint: main() in lib/main.dart
+Argo CD still deploys from the shared k8s repo, not from `sft-deploy`: set the new image tag
+there and push. `sft-deploy` holds copies for reference until the cluster reads from here.
+`sft-deploy` is a Kustomize app: image names and versions are passed in when deploying (Argo CD
+can set them), and the VPS address comes from a Secret. `sft-deploy/README.md` has the details.
 
-## Build
-- Android APK:
-```bash
-flutter build apk --release
-```
-- iOS (macOS + Xcode required):
-```bash
-flutter build ios --release
-```
+## Moving to api.simflightstracker.com
 
-## Testing
-```bash
-flutter test
-```
-See test/app_config_provider_test.dart for an example.
+Today www serves both the landing pages and the API from the one Spring Boot image.
+The plan is api.simflightstracker.com for the API and `sft-web` on www:
 
-## Configuration notes
-- Routing: lib/core/config/router_config.dart, routes in lib/core/constants/app_routes.dart
-- State management: Riverpod providers in lib/core/state/provider/providers.dart
-- App config persistence: lib/core/state/notifier/app_config_state_notifier.dart and lib/core/state/model/app_config_state.dart
-- Backend API: implemented in the data layer (lib/data/datasource/remote/sft/sft_datasource_impl.dart and repository layers). To use a different backend, update .env and relevant constants.
+1. Route api.simflightstracker.com to the API (HTTPRoute and Cloudflare tunnel).
+2. Point `SFT_SERVER_URL` and `SFT_AUTH_RECIRECT_URL` in the app's `.env.production`, and
+   `AUTH_REDIRECT_URL` in the API's manifest, at the new host, and ship an app release.
+3. Deploy `sft-web` on www once the app versions still calling www are rare enough.
+4. Remove the landing files from the API's `static/` folder.
 
-## Localization
-- Generated localization: lib/core/config/i10n/generated/
-- Active locale supplied by appConfigProvider and applied in lib/sim_flights_tracker.dart
+## Secrets
 
-## Troubleshooting
-- Ensure .env exists and values match .env.example.
-- If maps or ads fail, verify platform manifest/Info.plist entries and keys in .env.
-- For network/backend issues, inspect datasource implementations in lib/data/...
+None are committed: `key.properties`, keystores, every `.env` file, the MapTiler key, the
+App Check debug token and the Mongo credentials stay out (see `.gitignore`). The Firebase
+client configs (`google-services.json`, `firebase_options.dart`) are committed, as they were before.
 
 ## Contributing
-- Fork the repository, create a feature branch, add tests, and open a pull request.
-- Follow existing code style and project conventions.
+
+Contributions and forks are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
-- This repository contains the open source app for Sim Flights Tracker. Check project files for license and attribution details.
+
+The code is licensed under the [Apache License 2.0](LICENSE). The Sim Flights Tracker name and
+logo, airline logos and bundled third-party data are not covered by it; [NOTICE](NOTICE) lists
+them and their terms.

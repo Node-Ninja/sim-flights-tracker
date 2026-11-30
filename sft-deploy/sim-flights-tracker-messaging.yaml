@@ -1,0 +1,114 @@
+# sim-flights-tracker-messaging-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sim-flights-tracker-messaging
+  namespace: services
+spec:
+  revisionHistoryLimit: 0
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sim-flights-tracker-messaging
+  template:
+    metadata:
+      labels:
+        app: sim-flights-tracker-messaging
+    spec:
+      imagePullSecrets:
+        - name: dockerhub-cred
+      containers:
+        - name: sim-flights-tracker-messaging
+          image: sft-messaging  # name and tag are set by kustomize, see README.md
+          ports:
+            - containerPort: 3000
+
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: MONGO_URI
+              value: "mongodb://127.0.0.1:27017/simflightstracker"
+            - name: MONGO_DATABASE
+              value: simflightstracker
+            - name: MONGO_USER
+              valueFrom:
+                secretKeyRef:
+                  name: kv-secret
+                  key: MONGO_USER
+            - name: MONGO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kv-secret
+                  key: MONGO_PASS
+          volumeMounts:
+            - name: secrets-store-inline
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+            - name: fba-json-volume
+              mountPath: /app/data/fba.json
+              subPath: fba.json
+              readOnly: true
+        
+        # SSH Tunnel Sidecar Container
+        - name: mongo-ssh-tunnel
+          image: alpine:3.19
+          imagePullPolicy: IfNotPresent
+          # MONGO_VPS_USER and MONGO_VPS_HOST, which the script below reads.
+          envFrom:
+            - secretRef:
+                name: mongo-vps
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              apk add --no-cache autossh openssh-client
+              mkdir -p ~/.ssh
+              
+              # Copy from directory mount to ~/.ssh/id_rsa
+              cp /etc/ssh-key/id_rsa ~/.ssh/id_rsa
+              chmod 600 ~/.ssh/id_rsa
+              
+              echo "Starting SSH Tunnel..."
+              exec autossh -M 0 -N \
+                -o "StrictHostKeyChecking=no" \
+                -o "UserKnownHostsFile=/dev/null" \
+                -o "ServerAliveInterval=30" \
+                -o "ServerAliveCountMax=3" \
+                -i ~/.ssh/id_rsa \
+                -L 27017:127.0.0.1:27017 \
+                ${MONGO_VPS_USER}@${MONGO_VPS_HOST} -p 22
+          volumeMounts:
+            - name: ssh-key-volume
+              mountPath: "/etc/ssh-key"
+              readOnly: true
+
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: "kv-spc"
+            nodePublishSecretRef:
+              name: kv-creds
+        - name: ssh-key-volume
+          secret:
+            secretName: vps-ssh-key
+            defaultMode: 0400
+        - name: fba-json-volume
+          secret:
+            secretName: fba-json-secret
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sim-flights-tracker-messaging
+  namespace: services
+spec:
+  type: ClusterIP # Keeps the service internal; Ingress routes to it
+  selector:
+    app: sim-flights-tracker-messaging
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000

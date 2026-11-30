@@ -1,0 +1,11 @@
+# mbtileserver v0.11.0 (the Docker Hub image stops at 0.9.0).
+FROM debian:12-slim AS fetch
+ARG VERSION=v0.11.0
+ARG TARGETARCH=amd64
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip \
+ && curl -fsSL -o /tmp/m.zip "https://github.com/consbio/mbtileserver/releases/download/${VERSION}/mbtileserver_${VERSION}_linux_${TARGETARCH}.zip" \
+ && unzip /tmp/m.zip -d /tmp/m && find /tmp/m -type f -name 'mbtileserver*' -exec install -m 755 {} /mbtileserver \;
+
+FROM gcr.io/distroless/base-debian12:nonroot
+COPY --from=fetch /mbtileserver /mbtileserver
+ENTRYPOINT ["/mbtileserver"]

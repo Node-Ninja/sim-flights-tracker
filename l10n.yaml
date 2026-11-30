@@ -1,4 +1,0 @@
-arb-dir: lib/core/config/i10n
-output-dir: lib/core/config/i10n/generated
-template-arb-file: app_en.arb
-output-localization-file: app_localizations.dart

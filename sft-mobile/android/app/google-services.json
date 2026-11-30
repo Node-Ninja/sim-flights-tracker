@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "93359660341",
+    "project_id": "sim-flights-tracker",
+    "storage_bucket": "sim-flights-tracker.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:93359660341:android:07af08aab7d141730fc07c",
+        "android_client_info": {
+          "package_name": "za.co.simflightstracker.www"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXqNIEs8-4pUduhusGuX5IuoI_yGMku8I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      },
+      "admob_app_id": "ca-app-pub-7540404143446880~7234358112"
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,9 @@
+# Sim Flights Tracker on Kubernetes. Image names and tags aren't kept here: they're passed
+# in when deploying (see README.md), for example by Argo CD's kustomize image override.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - sim-flights-tracker.yaml
+  - sim-flights-tracker-messaging.yaml
+  - httproute-simflightstracker.yaml
+  - ingress-simflightstracker.yaml

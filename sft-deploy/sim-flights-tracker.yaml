@@ -1,0 +1,129 @@
+# sim-flights-tracker-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sim-flights-tracker
+  namespace: services
+spec:
+  revisionHistoryLimit: 0
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sim-flights-tracker
+  template:
+    metadata:
+      labels:
+        app: sim-flights-tracker
+    spec:
+      imagePullSecrets:
+        - name: dockerhub-cred
+      containers:
+        - name: sim-flights-tracker
+          image: sim-flights-tracker  # name and tag are set by kustomize, see README.md
+          ports:
+            - containerPort: 8080
+          # Inject as environment variables from the generated Kubernetes Secret
+          envFrom:
+            - secretRef:
+                name: kv-secret # References the generated Secret
+                optional: true
+          env:
+            - name: FIREBASE_PROJECT_NAME
+              value: "projects/sim-flights-tracker"
+            - name: FIREBASE_PROJECT_NUMBER
+              value: "projects/93359660341"
+            - name: SFT_POSTGRES_DATABASE
+              value: ""
+            - name: SFT_POSTGRES_HOST
+              value: ""
+            - name: SFT_POSTGRES_PASS
+              value: ""
+            - name: SFT_POSTGRES_USER
+              value: "sft_app"
+            - name: MONGO_INITDB_ROOT_USERNAME
+              value: "nodeninja"
+            - name: MONGO_DB
+              value: "simflightstracker"
+            - name: MONGO_HOST
+              value: "127.0.0.1:27017"
+            - name: VATSIM_AUTH_SERVER
+              value: "https://auth.vatsim.net"
+            - name: AUTH_REDIRECT_URL
+              value: "https://www.simflightstracker.com/oauth/callback"
+            - name: SERVER_PORT
+              value: "8080"
+            - name: APP_CHECK_OFF
+              value: "false"
+            - name: OTEL_SERVICE_NAME
+              value: "sim-flights-tracker"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "http://otel-collector.observability:4318"
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: "http/protobuf"
+            - name: OTEL_LOGS_EXPORTER
+              value: "none"
+          volumeMounts:
+            - name: secrets-store-inline
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+        
+        # SSH Tunnel Sidecar Container
+        - name: mongo-ssh-tunnel
+          image: alpine:3.19
+          imagePullPolicy: IfNotPresent
+          # MONGO_VPS_USER and MONGO_VPS_HOST, which the script below reads.
+          envFrom:
+            - secretRef:
+                name: mongo-vps
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              apk add --no-cache autossh openssh-client
+              mkdir -p ~/.ssh
+              
+              # Copy from directory mount to ~/.ssh/id_rsa
+              cp /etc/ssh-key/id_rsa ~/.ssh/id_rsa
+              chmod 600 ~/.ssh/id_rsa
+              
+              echo "Starting SSH Tunnel..."
+              exec autossh -M 0 -N \
+                -o "StrictHostKeyChecking=no" \
+                -o "UserKnownHostsFile=/dev/null" \
+                -o "ServerAliveInterval=30" \
+                -o "ServerAliveCountMax=3" \
+                -i ~/.ssh/id_rsa \
+                -L 27017:127.0.0.1:27017 \
+                ${MONGO_VPS_USER}@${MONGO_VPS_HOST} -p 22
+          volumeMounts:
+            - name: ssh-key-volume
+              mountPath: "/etc/ssh-key"
+              readOnly: true
+
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: "kv-spc"
+            nodePublishSecretRef:
+              name: kv-creds
+        - name: ssh-key-volume
+          secret:
+            secretName: vps-ssh-key
+            defaultMode: 0400
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sim-flights-tracker
+  namespace: services
+spec:
+  type: ClusterIP # Keeps the service internal; Ingress routes to it
+  selector:
+    app: sim-flights-tracker
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

@@ -1,0 +1,52 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: mongo-prod
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - backend
+    security_opt:
+      - no-new-privileges:true
+
+  spring-app:
+    image: simflightstracker:2.8.7
+    container_name: sim-flights-tracker
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      MONGO_USER: ${MONGO_USER}
+      MONGO_PASS: ${MONGO_PASS}
+      MONGO_HOST: ${MONGO_HOST}
+      MONGO_DB: ${MONGO_DB}
+      IVAO_CID: ${IVAO_CID}
+      IVAO_CST: ${IVAO_CST}
+      VATSIM_CID: ${VATSIM_CID}
+      VATSIM_CST: ${VATSIM_CST}
+      FIREBASE_PROJECT_NAME: ${FIREBASE_PROJECT_NAME}
+      VATSIM_AUTH_SERVER: ${VATSIM_AUTH_SERVER}
+      AUTH_REDIRECT_URL: ${AUTH_REDIRECT_URL}
+      SERVER_PORT: ${SERVER_PORT}
+      APP_CHECK_OFF: ${APP_CHECK_OFF}
+    depends_on:
+      - mongodb
+    networks:
+      - backend
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  mongo_data:
+    external: true
+    name: sft_mongo_data
+
+networks:
+  backend:
+    driver: bridge

@@ -1,0 +1,36 @@
+Sim Flights Tracker
+Copyright 2026 NodeNinja
+
+This product's source code is licensed under the Apache License, Version 2.0 (see LICENSE).
+The license covers the code only. The material below is not covered by it and keeps its
+own terms.
+
+Trademarks
+----------
+"Sim Flights Tracker", the SFT logo and the app icons are trademarks of NodeNinja. As
+section 6 of the license says, it grants no permission to use them. Forks are welcome,
+but must be published under a different name and icon.
+
+Airline logos in sft-api/src/main/resources/static/airlines/ are trademarks of their
+respective airlines. They are shown only to identify each airline.
+
+Third-party data
+----------------
+- FIR boundaries (sft-mobile/assets/data/firs.geojson.json) are adapted from the VATSpy
+  Data Project (https://github.com/vatsimnetwork/vatspy-data-project), licensed under
+  Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). This file,
+  and any changes to it, stay under CC BY-SA 4.0.
+- Airport data (sft-mobile/assets/data/simflightstracker.airports.json) is derived from
+  OurAirports (https://ourairports.com/data/), released into the public domain.
+- Land outlines (sft-mobile/assets/data/land_110m.json) are from Natural Earth
+  (https://www.naturalearthdata.com/), public domain.
+- Map tiles are not stored in this repository. The app shows OpenMapTiles vector tiles
+  built from OpenStreetMap data (© OpenStreetMap contributors, ODbL,
+  https://www.openstreetmap.org/copyright), served by OpenFreeMap, a self-hosted tile
+  server (sft-map-tiles) or MapTiler, and shows their attribution on the map.
+
+Network data
+------------
+Live traffic, controllers, events and bookings are fetched at run time from VATSIM and
+IVAO and are not part of this repository, apart from small samples in tests. Anyone
+running this code must follow those networks' data and API terms.
